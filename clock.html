@@ -109,6 +109,70 @@
   .switch.on::after{transform:translateX(19px);}
   .credit{font-size:11px;opacity:.4;margin-top:26px;text-align:center;letter-spacing:.04em;}
 
+  /* ---------- Pill selectors (clock face / background) ---------- */
+  .pillrow{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);
+    color:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s ease;}
+  .pill:hover{transform:translateY(-1px);}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  html[data-face="lcd"] .greeting,html[data-face="flip"] .greeting{display:none;}
+
+  /* ---------- Background styles ---------- */
+  html[data-bg="mesh"] #aura,html[data-bg="solid"] #aura,
+  html[data-bg="mesh"] .veil,html[data-bg="solid"] .veil{display:none;}
+  html[data-bg="mesh"] body{
+    background:
+      radial-gradient(55% 45% at 15% 20%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 70%),
+      radial-gradient(50% 42% at 85% 25%, color-mix(in srgb, var(--accent2) 34%, transparent), transparent 70%),
+      radial-gradient(65% 55% at 50% 105%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+      var(--bg);
+  }
+
+  /* LCD face */
+  .lcd-face{display:flex;align-items:center;justify-content:center;gap:.18em;
+    font-variant-numeric:tabular-nums;padding:.3em .5em;border-radius:20px;
+    background:var(--card);border:1px solid var(--border);}
+  .lcd-group{display:flex;gap:.05em;}
+  .lcd-cell{position:relative;width:clamp(50px,10vw,140px);height:clamp(78px,16vw,210px);
+    display:grid;place-items:center;overflow:hidden;}
+  .lcd-cell .ghost{position:absolute;inset:0;display:grid;place-items:center;
+    font-size:clamp(56px,13vw,180px);font-weight:700;color:var(--fg);opacity:.06;font-style:normal;}
+  .lcd-cell .val{position:relative;font-size:clamp(56px,13vw,180px);font-weight:700;
+    color:var(--accent);text-shadow:0 0 18px var(--accent),0 0 40px var(--accent2);}
+  .lcd-colon{font-size:clamp(32px,8vw,110px);font-weight:700;color:var(--accent);
+    align-self:center;margin:0 .02em;animation:blink 2s steps(1) infinite;}
+  .lcd-ampm{align-self:flex-end;margin-bottom:.3em;margin-left:.3em;font-size:clamp(13px,2vw,22px);
+    font-weight:700;letter-spacing:.15em;color:var(--muted);}
+
+  /* Flip face */
+  .flip-face{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2vw,26px);
+    perspective:1400px;}
+  .flip-unit{display:flex;flex-direction:column;align-items:center;gap:.5em;}
+  .flip-card{position:relative;width:clamp(64px,12vw,180px);height:clamp(84px,16vw,230px);
+    transform-style:preserve-3d;}
+  .flip-card .face{position:absolute;inset:0;display:grid;place-items:center;
+    font-size:clamp(44px,10vw,140px);font-weight:700;border-radius:12px;
+    background:var(--card);border:1px solid var(--border);color:var(--fg);
+    font-variant-numeric:tabular-nums;backface-visibility:hidden;}
+  .flip-card .face::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;
+    background:var(--border);}
+  .flip-card .face.back{transform:rotateX(180deg);}
+  .flip-card.spin{animation:flipDown .5s ease-in-out;}
+  @keyframes flipDown{0%{transform:rotateX(0deg);}100%{transform:rotateX(-180deg);}}
+  .flip-label{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+  .flip-colon{align-self:center;font-size:clamp(28px,7vw,90px);font-weight:700;color:var(--accent);
+    margin-bottom:clamp(30px,6vw,90px);animation:blink 2s steps(1) infinite;}
+
+  /* Tiles face */
+  .tiles-face{display:flex;align-items:stretch;justify-content:center;gap:clamp(12px,2.2vw,28px);}
+  .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;
+    min-width:clamp(90px,14vw,200px);padding:clamp(14px,2.4vw,34px) clamp(10px,2vw,24px);
+    border-radius:20px;background:var(--card);border:1px solid var(--border);}
+  .tile .val{font-size:clamp(46px,11vw,150px);font-weight:700;line-height:1;
+    font-variant-numeric:tabular-nums;color:var(--fg);}
+  .tile .lbl{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+
   /* ---------- Rotate hint ---------- */
   .rotate{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:var(--bg);z-index:40;padding:30px;}
   .rotate svg{width:60px;height:60px;stroke:var(--accent);fill:none;stroke-width:1.6;margin-bottom:18px;animation:tilt 2.4s ease-in-out infinite;}
@@ -149,6 +213,14 @@
     <div class="field">
       <label for="nameInput">Your name</label>
       <input type="text" id="nameInput" placeholder="e.g. Aditya" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>Clock Face</label>
+      <div class="pillrow" id="faceGrid"></div>
+    </div>
+    <div class="field">
+      <label>Background</label>
+      <div class="pillrow" id="bgGrid"></div>
     </div>
     <div class="field">
       <label>Theme</label>
@@ -194,61 +266,78 @@
   };
   var THEME_ORDER=["midnight","obsidian","aurora","ocean","forest","dusk","rose","ember","mist","sand","frost"];
 
-  /* ---------- quotes: rotate once per day, offline ---------- */
-  var QUOTES=[
-    ["Waste no more time arguing what a good person should be. Be one.","Marcus Aurelius"],
-    ["The happiness of your life depends upon the quality of your thoughts.","Marcus Aurelius"],
-    ["We suffer more often in imagination than in reality.","Seneca"],
-    ["It is not that we have a short time to live, but that we waste much of it.","Seneca"],
-    ["It does not matter how slowly you go, as long as you do not stop.","Confucius"],
-    ["The man who moves a mountain begins by carrying away small stones.","Confucius"],
-    ["A journey of a thousand miles begins with a single step.","Lao Tzu"],
-    ["Nature does not hurry, yet everything is accomplished.","Lao Tzu"],
-    ["Knowing yourself is the beginning of all wisdom.","Aristotle"],
-    ["We are what we repeatedly do. Excellence, then, is a habit.","Aristotle"],
-    ["What lies within us matters more than what lies behind or before us.","Ralph Waldo Emerson"],
-    ["Write it on your heart that every day is the best day in the year.","Ralph Waldo Emerson"],
-    ["Go confidently in the direction of your dreams.","Henry David Thoreau"],
-    ["Success usually comes to those too busy to be looking for it.","Henry David Thoreau"],
-    ["The future depends on what you do today.","Mahatma Gandhi"],
-    ["Live as if you were to die tomorrow. Learn as if you were to live forever.","Mahatma Gandhi"],
-    ["Do what you can, with what you have, where you are.","Theodore Roosevelt"],
-    ["Believe you can and you're halfway there.","Theodore Roosevelt"],
-    ["The future belongs to those who believe in the beauty of their dreams.","Eleanor Roosevelt"],
-    ["Do one thing every day that scares you.","Eleanor Roosevelt"],
-    ["Success is not final, failure is not fatal: the courage to continue counts.","Winston Churchill"],
-    ["An optimist sees opportunity in every difficulty.","Winston Churchill"],
-    ["The only true wisdom is in knowing you know nothing.","Socrates"],
-    ["An investment in knowledge pays the best interest.","Benjamin Franklin"],
-    ["Well done is better than well said.","Benjamin Franklin"],
-    ["Whether you think you can, or think you can't, you're right.","Henry Ford"],
-    ["Quality is not an act, it is a habit.","Aristotle"],
-    ["Fall seven times, stand up eight.","Japanese proverb"],
-    ["A smooth sea never made a skilled sailor.","English proverb"],
-    ["The best time to plant a tree was twenty years ago; the second best is now.","Chinese proverb"],
-    ["When the winds of change blow, some build walls, others build windmills.","Chinese proverb"],
-    ["Start where you are. Use what you have. Do what you can.","Arthur Ashe"],
-    ["Courage is grace under pressure.","Ernest Hemingway"],
-    ["Peace comes from within. Do not seek it without.","Attributed to the Buddha"],
-    ["Every morning we are born again. What we do today matters most.","Attributed to the Buddha"],
-    ["He who has a why to live can bear almost any how.","Friedrich Nietzsche"],
-    ["The mind is everything. What you think, you become.","Attributed to the Buddha"],
-    ["Turn your face to the sun and the shadows fall behind you.","Maori proverb"],
-    ["Little by little, one travels far.","Old proverb"],
-    ["Simplicity is the ultimate sophistication.","Leonardo da Vinci"]
+  /* ---------- clock faces ---------- */
+  var FACES=[
+    {key:"minimal",name:"Minimal"},
+    {key:"lcd",name:"LCD Glow"},
+    {key:"flip",name:"Flip"},
+    {key:"tiles",name:"Tiles"}
   ];
-  function dayOfYear(d){var s=new Date(d.getFullYear(),0,0);
-    var diff=d-s+(s.getTimezoneOffset()-d.getTimezoneOffset())*60000;return Math.floor(diff/86400000);}
+
+  /* ---------- background styles ---------- */
+  var BG_STYLES=[
+    {key:"orbs",name:"Aurora Orbs"},
+    {key:"waves",name:"Waves"},
+    {key:"stars",name:"Starfield"},
+    {key:"mesh",name:"Gradient Mesh"},
+    {key:"solid",name:"Solid"}
+  ];
+
+  /* ---------- quotes: top 30 well-known quotes, picked at random ---------- */
+  var QUOTES=[
+    ["The only way to do great work is to love what you do.","Steve Jobs"],
+    ["Life is what happens when you're busy making other plans.","John Lennon"],
+    ["Success is not final, failure is not fatal: it is the courage to continue that counts.","Winston Churchill"],
+    ["The future belongs to those who believe in the beauty of their dreams.","Eleanor Roosevelt"],
+    ["It does not matter how slowly you go as long as you do not stop.","Confucius"],
+    ["Whether you think you can or you think you can't, you're right.","Henry Ford"],
+    ["The way to get started is to quit talking and begin doing.","Walt Disney"],
+    ["Don't watch the clock; do what it does. Keep going.","Sam Levenson"],
+    ["Believe you can and you're halfway there.","Theodore Roosevelt"],
+    ["The only impossible journey is the one you never begin.","Tony Robbins"],
+    ["In the middle of difficulty lies opportunity.","Albert Einstein"],
+    ["If you don't like something, change it. If you can't change it, change your attitude.","Maya Angelou"],
+    ["It is during our darkest moments that we must focus to see the light.","Aristotle"],
+    ["Do not go where the path may lead, go instead where there is no path and leave a trail.","Ralph Waldo Emerson"],
+    ["Success usually comes to those who are too busy to be looking for it.","Henry David Thoreau"],
+    ["You miss 100% of the shots you don't take.","Wayne Gretzky"],
+    ["Whatever you are, be a good one.","Abraham Lincoln"],
+    ["Strive not to be a success, but rather to be of value.","Albert Einstein"],
+    ["The mind is everything. What you think you become.","Buddha"],
+    ["Peace comes from within. Do not seek it without.","Buddha"],
+    ["Everything you've ever wanted is on the other side of fear.","George Addair"],
+    ["We become what we think about.","Earl Nightingale"],
+    ["Life is 10% what happens to us and 90% how we react to it.","Charles R. Swindoll"],
+    ["The best time to plant a tree was twenty years ago. The second best time is now.","Chinese proverb"],
+    ["Your time is limited, so don't waste it living someone else's life.","Steve Jobs"],
+    ["Whatever the mind can conceive and believe, it can achieve.","Napoleon Hill"],
+    ["The only limit to our realization of tomorrow will be our doubts of today.","Franklin D. Roosevelt"],
+    ["A journey of a thousand miles begins with a single step.","Lao Tzu"],
+    ["Simplicity is the ultimate sophistication.","Leonardo da Vinci"],
+    ["Turn your wounds into wisdom.","Oprah Winfrey"]
+  ];
+  var lastQuoteIdx=-1;
+  function pickRandomQuote(){
+    var i=Math.floor(Math.random()*QUOTES.length);
+    if(QUOTES.length>1&&i===lastQuoteIdx) i=(i+1)%QUOTES.length;
+    lastQuoteIdx=i;
+    var q=QUOTES[i];
+    elQT.textContent='“'+q[0]+'”';elQA.textContent=q[1];
+  }
 
   /* ---------- state ---------- */
   var state={
     name:store.get("ac_name",""),
     theme:store.get("ac_theme","midnight"),
+    face:store.get("ac_face","minimal"),
+    bg:store.get("ac_bg","orbs"),
     h24:store.get("ac_h24","0")==="1",
     sec:store.get("ac_sec","1")==="1",
     motion:store.get("ac_motion","1")==="1"
   };
   if(!THEMES[state.theme]) state.theme="midnight";
+  if(!FACES.some(function(f){return f.key===state.face;})) state.face="minimal";
+  if(!BG_STYLES.some(function(b){return b.key===state.bg;})) state.bg="orbs";
 
   /* ---------- els ---------- */
   var $=function(id){return document.getElementById(id);};
@@ -263,22 +352,34 @@
     var meta=document.querySelector('meta[name=theme-color]');if(meta)meta.setAttribute("content",t.bg);
     aura.setTheme(t);
   }
+  function applyFace(){
+    document.documentElement.setAttribute("data-face",state.face);
+    builtSig=null;
+  }
+  function applyBg(){
+    document.documentElement.setAttribute("data-bg",state.bg);
+    aura.setBg(state.bg);
+  }
 
   /* ---------- ambient canvas ---------- */
   var aura=(function(){
     var cv=$("aura"),ctx=cv.getContext("2d"),W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2);
-    var orbs=[],theme=null,running=true,reduce=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+    var orbs=[],stars=[],theme=null,running=true,bgMode="orbs",
+      reduce=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
     function resize(){W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;
       cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";}
-    function seed(){orbs=[];var cols=theme?theme.orbs:["#333333"];
+    function seedOrbs(){orbs=[];var cols=theme?theme.orbs:["#333333"];
       for(var i=0;i<cols.length+1;i++){var c=cols[i%cols.length];
         orbs.push({x:Math.random()*W,y:Math.random()*H,
           r:Math.min(W,H)*(0.35+Math.random()*0.35),
           vx:(Math.random()-.5)*0.12*dpr,vy:(Math.random()-.5)*0.12*dpr,c:c});}}
+    function seedStars(){stars=[];var n=Math.floor((W*H)/(9000*dpr*dpr));
+      for(var i=0;i<n;i++){stars.push({x:Math.random()*W,y:Math.random()*H,
+        r:(Math.random()*1.6+0.5)*dpr,ph:Math.random()*Math.PI*2,sp:0.6+Math.random()*0.8});}}
+    function reseed(){seedOrbs();seedStars();}
     function hex(c){c=c.replace('#','');if(c.length===3)c=c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
       return[parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)];}
-    function draw(){
-      ctx.clearRect(0,0,W,H);var light=theme&&theme.light;
+    function drawOrbs(light){
       ctx.globalCompositeOperation=light?"source-over":"lighter";
       for(var i=0;i<orbs.length;i++){var o=orbs[i],rgb=hex(o.c),a=light?0.5:0.55;
         var g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
@@ -290,10 +391,48 @@
           if(o.y< -o.r)o.y=H+o.r;if(o.y>H+o.r)o.y=-o.r;}}
       ctx.globalCompositeOperation="source-over";
     }
+    function drawWaves(light,now){
+      var cols=theme?[theme.accent,theme.accent2]:["#888888","#aaaaaa"];
+      ctx.globalCompositeOperation=light?"source-over":"lighter";
+      for(var i=0;i<cols.length;i++){
+        var amp=H*0.07,freq=1.1+i*0.6,yBase=H*(0.4+i*0.24),
+          phase=(running&&!reduce?now:0)*0.0009*(i%2?1:-1);
+        ctx.beginPath();ctx.moveTo(0,H);
+        for(var x=0;x<=W;x+=W/48){
+          var y=yBase+Math.sin(x*0.006*freq+phase)*amp;
+          ctx.lineTo(x,y);
+        }
+        ctx.lineTo(W,H);ctx.closePath();
+        var rgb=hex(cols[i]);
+        ctx.fillStyle="rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+","+(light?0.16:0.22)+")";
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation="source-over";
+    }
+    function drawStars(light,now){
+      var rgb=hex(theme?theme.fg:"#ffffff");
+      for(var i=0;i<stars.length;i++){var st=stars[i];
+        var a=(Math.sin(now*0.001*st.sp+st.ph)+1)/2;
+        a=0.15+a*(light?0.4:0.7);
+        ctx.beginPath();ctx.fillStyle="rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+","+a+")";
+        ctx.arc(st.x,st.y,st.r,0,7);ctx.fill();
+        if(running&&!reduce){st.y+=0.02*st.sp*dpr;if(st.y>H)st.y=0;}}
+    }
+    function draw(){
+      if(bgMode==="mesh"||bgMode==="solid") return;
+      ctx.clearRect(0,0,W,H);var light=theme&&theme.light,now=performance.now();
+      if(bgMode==="waves")drawWaves(light,now);
+      else if(bgMode==="stars")drawStars(light,now);
+      else drawOrbs(light);
+    }
     function frame(){draw();requestAnimationFrame(frame);}
-    addEventListener("resize",function(){resize();seed();});
-    resize();frame();
-    return{setTheme:function(t){theme=t;seed();},setRunning:function(v){running=v;}};
+    addEventListener("resize",function(){resize();reseed();});
+    resize();reseed();frame();
+    return{
+      setTheme:function(t){theme=t;reseed();},
+      setRunning:function(v){running=v;},
+      setBg:function(m){bgMode=m;}
+    };
   })();
 
   /* ---------- render ---------- */
@@ -305,19 +444,101 @@
   function pad(n){return n<10?"0"+n:""+n;}
   function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 
-  var lastDay=-1;
+  /* ---------- per-face time markup ---------- */
+  var builtSig=null,digitRefs=null;
+
+  function cellsHtml(n){var h="";for(var i=0;i<n;i++)h+='<span class="lcd-cell"><i class="ghost">8</i><b class="val"></b></span>';return h;}
+
+  function buildTimeStructure(){
+    var sig=state.face+"|"+state.h24+"|"+state.sec;
+    if(sig===builtSig) return;
+    builtSig=sig;digitRefs=null;
+    if(state.face==="minimal"){
+      elTime.className="time";elTime.innerHTML="";return;
+    }
+    if(state.face==="lcd"){
+      elTime.className="time lcd-face";
+      var html='<div class="lcd-group" id="lg-h">'+cellsHtml(2)+'</div><span class="lcd-colon">:</span>'+
+        '<div class="lcd-group" id="lg-m">'+cellsHtml(2)+'</div>';
+      if(state.sec)html+='<span class="lcd-colon">:</span><div class="lcd-group" id="lg-s">'+cellsHtml(2)+'</div>';
+      if(!state.h24)html+='<span class="lcd-ampm" id="lg-ap"></span>';
+      elTime.innerHTML=html;
+      digitRefs={
+        h:elTime.querySelector("#lg-h").querySelectorAll(".val"),
+        m:elTime.querySelector("#lg-m").querySelectorAll(".val"),
+        s:state.sec?elTime.querySelector("#lg-s").querySelectorAll(".val"):null,
+        ap:state.h24?null:$("lg-ap")
+      };
+      return;
+    }
+    if(state.face==="flip"){
+      elTime.className="time flip-face";
+      var unit=function(id,label){return '<div class="flip-unit"><div class="flip-card" id="'+id+'">'+
+        '<div class="face front"></div><div class="face back"></div></div>'+
+        '<span class="flip-label">'+label+'</span></div>';};
+      var fhtml=unit("fc-h","Hrs")+'<span class="flip-colon">:</span>'+unit("fc-m","Min");
+      if(state.sec)fhtml+='<span class="flip-colon">:</span>'+unit("fc-s","Sec");
+      elTime.innerHTML=fhtml;
+      digitRefs={h:$("fc-h"),m:$("fc-m"),s:state.sec?$("fc-s"):null};
+      return;
+    }
+    if(state.face==="tiles"){
+      elTime.className="time tiles-face";
+      var tile=function(id,label){return '<div class="tile"><span class="val" id="'+id+'"></span><span class="lbl">'+label+'</span></div>';};
+      var thtml=tile("tl-h","Hours")+tile("tl-m","Minutes");
+      if(state.sec)thtml+=tile("tl-s","Seconds");
+      if(!state.h24)thtml+='<div class="tile"><span class="val" id="tl-ap"></span><span class="lbl">Period</span></div>';
+      elTime.innerHTML=thtml;
+      digitRefs={h:$("tl-h"),m:$("tl-m"),s:state.sec?$("tl-s"):null,ap:state.h24?null:$("tl-ap")};
+    }
+  }
+
+  function setFlipCard(card,newVal){
+    if(!card) return;
+    var front=card.querySelector(".front"),back=card.querySelector(".back");
+    if(card.dataset.val===newVal) return;
+    if(card.dataset.val===undefined){front.textContent=newVal;back.textContent=newVal;card.dataset.val=newVal;return;}
+    back.textContent=newVal;
+    card.classList.add("spin");
+    var done=function(){card.classList.remove("spin");front.textContent=newVal;card.dataset.val=newVal;card.removeEventListener("animationend",done);};
+    card.addEventListener("animationend",done);
+  }
+
+  function renderTimeValues(hhStr,mmStr,ssStr,apStr){
+    if(state.face==="minimal"){
+      var p='<span>'+hhStr+'</span><span class="sep">:</span><span>'+mmStr+'</span>';
+      if(state.sec)p+='<span class="sep">:</span><span>'+ssStr+'</span>';
+      if(!state.h24)p+='<span class="ampm">'+apStr+'</span>';
+      elTime.innerHTML=p;
+      return;
+    }
+    if(state.face==="lcd"){
+      digitRefs.h[0].textContent=hhStr[0];digitRefs.h[1].textContent=hhStr[1];
+      digitRefs.m[0].textContent=mmStr[0];digitRefs.m[1].textContent=mmStr[1];
+      if(digitRefs.s){digitRefs.s[0].textContent=ssStr[0];digitRefs.s[1].textContent=ssStr[1];}
+      if(digitRefs.ap)digitRefs.ap.textContent=apStr;
+      return;
+    }
+    if(state.face==="flip"){
+      setFlipCard(digitRefs.h,hhStr);setFlipCard(digitRefs.m,mmStr);
+      if(digitRefs.s)setFlipCard(digitRefs.s,ssStr);
+      return;
+    }
+    if(state.face==="tiles"){
+      digitRefs.h.textContent=hhStr;digitRefs.m.textContent=mmStr;
+      if(digitRefs.s)digitRefs.s.textContent=ssStr;
+      if(digitRefs.ap)digitRefs.ap.textContent=apStr;
+    }
+  }
+
   function render(){
     var now=new Date(),h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
     elGreeting.innerHTML=state.name?greetFor(h)+", <b>"+esc(state.name)+"</b>":greetFor(h);
     var hh=h,ap="";if(!state.h24){ap=h>=12?"PM":"AM";hh=h%12;if(hh===0)hh=12;}
-    var p='<span>'+(state.h24?pad(hh):hh)+'</span><span class="sep">:</span><span>'+pad(m)+'</span>';
-    if(state.sec)p+='<span class="sep">:</span><span>'+pad(s)+'</span>';
-    if(!state.h24)p+='<span class="ampm">'+ap+'</span>';
-    elTime.innerHTML=p;
+    var hhStr=(state.face==="minimal"&&!state.h24)?String(hh):pad(hh);
+    buildTimeStructure();
+    renderTimeValues(hhStr,pad(m),pad(s),ap);
     elDate.innerHTML='<span>'+DAYS[now.getDay()]+'</span><span class="dot"></span><span class="muted">'+ord(now.getDate())+' '+MON[now.getMonth()]+' '+now.getFullYear()+'</span>';
-    var doy=dayOfYear(now);
-    if(doy!==lastDay){lastDay=doy;var q=QUOTES[doy%QUOTES.length];
-      elQT.textContent='\u201C'+q[0]+'\u201D';elQA.textContent=q[1];}
   }
   /* tick aligned to the device clock's own seconds (offline, phone time) */
   function tick(){render();setTimeout(tick,1000-(Date.now()%1000));}
@@ -330,6 +551,36 @@
 
   var nameInput=$("nameInput");nameInput.value=state.name;
   nameInput.addEventListener("input",function(){state.name=nameInput.value.trim();store.set("ac_name",state.name);render();});
+
+  var faceGrid=$("faceGrid");
+  FACES.forEach(function(f){
+    var b=document.createElement("button");
+    b.type="button";
+    b.className="pill"+(state.face===f.key?" active":"");
+    b.textContent=f.name;
+    b.dataset.key=f.key;
+    b.onclick=function(){
+      state.face=f.key;store.set("ac_face",f.key);applyFace();
+      [].forEach.call(faceGrid.children,function(c){c.classList.toggle("active",c.dataset.key===f.key);});
+      pickRandomQuote();
+      render();
+    };
+    faceGrid.appendChild(b);
+  });
+
+  var bgGrid=$("bgGrid");
+  BG_STYLES.forEach(function(bgs){
+    var b=document.createElement("button");
+    b.type="button";
+    b.className="pill"+(state.bg===bgs.key?" active":"");
+    b.textContent=bgs.name;
+    b.dataset.key=bgs.key;
+    b.onclick=function(){
+      state.bg=bgs.key;store.set("ac_bg",bgs.key);applyBg();
+      [].forEach.call(bgGrid.children,function(c){c.classList.toggle("active",c.dataset.key===bgs.key);});
+    };
+    bgGrid.appendChild(b);
+  });
 
   var grid=$("themeGrid");
   THEME_ORDER.forEach(function(key){var t=THEMES[key];
@@ -356,13 +607,48 @@
   function lockLandscape(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(function(){});}catch(e){}}
 
   var wake=null;
-  async function keepAwake(){try{if("wakeLock" in navigator)wake=await navigator.wakeLock.request("screen");}catch(e){}}
-  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")keepAwake();});
+  async function requestWakeLock(){
+    try{if("wakeLock" in navigator){wake=await navigator.wakeLock.request("screen");return true;}}catch(e){}
+    return false;
+  }
+  /* Fallback for contexts where the Wake Lock API is unavailable (e.g. this file opened
+     directly via file://, which browsers treat as insecure): keep a silent canvas-driven
+     video stream playing, which most browsers/OSes treat as active media and won't dim
+     or lock the screen. */
+  var noSleepVideo=null;
+  function startNoSleepFallback(){
+    if(noSleepVideo) return;
+    try{
+      var canvas=document.createElement("canvas");canvas.width=2;canvas.height=2;
+      var cctx=canvas.getContext("2d");
+      setInterval(function(){cctx.fillRect(0,0,2,2);},1000);
+      var stream=canvas.captureStream(1);
+      var v=document.createElement("video");
+      v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.loop=true;
+      v.srcObject=stream;
+      v.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0;";
+      document.body.appendChild(v);
+      v.play().catch(function(){});
+      v.addEventListener("pause",function(){v.play().catch(function(){});});
+      noSleepVideo=v;
+    }catch(e){}
+  }
+  async function keepAwake(){
+    var ok=await requestWakeLock();
+    if(!ok) startNoSleepFallback();
+  }
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"){
+      keepAwake();
+      if(noSleepVideo)noSleepVideo.play().catch(function(){});
+    }
+  });
 
   /* ---------- boot ---------- */
-  applyTheme();
+  applyTheme();applyFace();applyBg();
   setSw("tgl24",state.h24);setSw("tglSec",state.sec);setSw("tglMotion",state.motion);
   aura.setRunning(state.motion);
+  pickRandomQuote();
   lockLandscape();keepAwake();tick();
 })();
 </script>
